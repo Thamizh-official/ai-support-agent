@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aethera - AI Support Agent & Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="logo-section">
+      <div class="logo-icon">
+        <i data-lucide="cpu"></i>
+      </div>
+      <span class="logo-text">AETHERA</span>
+    </div>
+    
+    <div class="nav-controls">
+      <!-- Toggle between Customer View and Admin View -->
+      <div class="toggle-switch-container">
+        <button id="btn-toggle-customer" class="toggle-btn active">
+          <i data-lucide="user"></i> Customer View
+        </button>
+        <button id="btn-toggle-admin" class="toggle-btn">
+          <i data-lucide="shield-alert"></i> Agent Console
+        </button>
+      </div>
+
+      <!-- Theme Switcher -->
+      <button id="btn-theme-toggle" class="theme-toggle-btn" title="Toggle Theme">
+        <i data-lucide="sun" class="sun-icon"></i>
+        <i data-lucide="moon" class="moon-icon" style="display: none;"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- View Panel: Customer Shop Experience -->
+  <main id="view-customer" class="view-panel active customer-view">
+    <div class="mock-shop-hero">
+      <h2>Experience Next-Gen Retail</h2>
+      <p>Welcome to AetherCart. Explore our curated catalog of neural wearables and smart clothing. If you have any inquiries, click the chat bubble in the bottom right corner to speak with Aethera, our AI assistant.</p>
+    </div>
+
+    <!-- Testing guide panel for user friendliness -->
+    <div class="storefront-guide-card">
+      <h3><i data-lucide="info"></i> Quick Test Guide</h3>
+      <ol>
+        <li>Click the <b>"Ask Aethera"</b> button below any product card to open the chat widget and auto-ask the AI assistant about that item.</li>
+        <li>Type <i>"transfer to human"</i> or click the <b>"Speak to Agent"</b> chip inside the chat box to request live agent handover.</li>
+        <li>Switch to the <b>"Agent Console"</b> at the top menu to view analytics, hear chimes, and takeover/chat as the live support agent.</li>
+      </ol>
+    </div>
+
+    <div class="mock-shop-grid">
+      <div class="mock-product-card">
+        <div class="product-image-placeholder">
+          <i data-lucide="pocket" style="width: 48px; height: 48px;"></i>
+        </div>
+        <h3>Apex Hyper-Jacket v2</h3>
+        <p class="text-muted" style="font-size: 12px; margin-bottom: 12px;">Thermal modulating smart fabric.</p>
+        <div class="price">$249.00</div>
+        <button class="product-ask-btn" data-product="Apex Hyper-Jacket v2">
+          <i data-lucide="message-square" style="width: 14px; height: 14px;"></i> Ask Aethera
+        </button>
+      </div>
+      
+      <div class="mock-product-card">
+        <div class="product-image-placeholder">
+          <i data-lucide="footprints" style="width: 48px; height: 48px;"></i>
+        </div>
+        <h3>Neural Glide Sneakers</h3>
+        <p class="text-muted" style="font-size: 12px; margin-bottom: 12px;">Active cushioning with posture sensor.</p>
+        <div class="price">$189.00</div>
+        <button class="product-ask-btn" data-product="Neural Glide Sneakers">
+          <i data-lucide="message-square" style="width: 14px; height: 14px;"></i> Ask Aethera
+        </button>
+      </div>
+      
+      <div class="mock-product-card">
+        <div class="product-image-placeholder">
+          <i data-lucide="watch" style="width: 48px; height: 48px;"></i>
+        </div>
+        <h3>Nano Chronograph</h3>
+        <p class="text-muted" style="font-size: 12px; margin-bottom: 12px;">Holographic widgets and vitals log.</p>
+        <div class="price">$399.00</div>
+        <button class="product-ask-btn" data-product="Nano Chronograph">
+          <i data-lucide="message-square" style="width: 14px; height: 14px;"></i> Ask Aethera
+        </button>
+      </div>
+    </div>
+
+    <!-- Floating Chat Widget -->
+    <div class="chat-widget-wrapper">
+      <!-- Expanded Chatbox -->
+      <div id="chat-widget-box" class="chat-widget-box">
+        <div class="chat-widget-header">
+          <div class="chat-bot-profile">
+            <div class="avatar-container">
+              <div class="bot-avatar" id="widget-bot-avatar">AE</div>
+              <span class="status-indicator online"></span>
+            </div>
+            <div class="bot-info-text">
+              <h4 id="widget-bot-name">Aethera</h4>
+              <span id="widget-bot-status"><i data-lucide="zap" style="width: 10px; height: 10px;"></i> AI Online</span>
+            </div>
+          </div>
+          <button id="btn-close-chat" class="chat-close-btn">
+            <i data-lucide="x" style="width: 18px; height: 18px;"></i>
+          </button>
+        </div>
+
+        <!-- Chat messages view -->
+        <div id="chat-messages-container" class="chat-messages-container">
+          <!-- Dynamic bubbles populate here -->
+        </div>
+
+        <!-- Quick reply suggestions -->
+        <div id="quick-replies" class="quick-replies-wrapper">
+          <button class="reply-chip">Track Order</button>
+          <button class="reply-chip">Refund Policy</button>
+          <button class="reply-chip">Speak to Agent</button>
+        </div>
+
+        <!-- Message input bar -->
+        <div class="chat-input-wrapper">
+          <button class="chat-action-btn" id="btn-chat-reset" title="Reset Chat">
+            <i data-lucide="refresh-cw" style="width: 16px; height: 16px;"></i>
+          </button>
+          <button class="chat-action-btn" id="btn-chat-attach" title="Attach Mock File">
+            <i data-lucide="paperclip" style="width: 16px; height: 16px;"></i>
+          </button>
+          <input type="file" id="chat-file-input" style="display: none;">
+          <input type="text" id="chat-user-input" class="chat-text-input" placeholder="Type a message...">
+          <button class="chat-action-btn chat-send-btn" id="btn-chat-send">
+            <i data-lucide="send" style="width: 16px; height: 16px;"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Trigger button -->
+      <button id="chat-trigger" class="chat-trigger-btn">
+        <i data-lucide="message-square" style="width: 26px; height: 26px;"></i>
+        <div class="notification-dot" id="widget-notification-dot" style="display: none;"></div>
+      </button>
+    </div>
+  </main>
+
+  <!-- View Panel: Support Agent Dashboard Console -->
+  <main id="view-admin" class="view-panel admin-view">
+    <!-- Sidebar Navigation -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-nav-item active" data-tab="tab-dashboard">
+        <i data-lucide="layout-dashboard"></i> Dashboard
+      </div>
+      <div class="sidebar-nav-item" data-tab="tab-live-chats">
+        <i data-lucide="message-square-text"></i> Live Chats
+      </div>
+      <div class="sidebar-nav-item" data-tab="tab-faqs">
+        <i data-lucide="book-open"></i> FAQ Manager
+      </div>
+      <div class="sidebar-nav-item" data-tab="tab-settings">
+        <i data-lucide="settings"></i> System Settings
+      </div>
+    </aside>
+
+    <!-- Content Workspace -->
+    <section class="admin-content-area">
+      
+      <!-- Panel 1: Analytics Dashboard -->
+      <div id="tab-dashboard" class="admin-tab-panel active">
+        <h2 style="margin-bottom: 24px;">Analytics Overview</h2>
+        
+        <div class="dashboard-metrics-grid">
+          <div class="metric-card">
+            <div class="metric-info">
+              <h4>Total Conversations</h4>
+              <div class="metric-value" id="metric-total-conv">0</div>
+              <div class="metric-trend up">
+                <i data-lucide="trending-up" style="width: 12px; height: 12px;"></i> +18.4% this week
+              </div>
+            </div>
+            <div class="metric-icon-box primary">
+              <i data-lucide="message-square"></i>
+            </div>
+          </div>
+          
+          <div class="metric-card">
+            <div class="metric-info">
+              <h4>Avg. Satisfaction (CSAT)</h4>
+              <div class="metric-value" id="metric-csat">94.2%</div>
+              <div class="metric-trend up">
+                <i data-lucide="trending-up" style="width: 12px; height: 12px;"></i> +1.2% vs last month
+              </div>
+            </div>
+            <div class="metric-icon-box success">
+              <i data-lucide="smile"></i>
+            </div>
+          </div>
+          
+          <div class="metric-card">
+            <div class="metric-info">
+              <h4>Active Chat Sessions</h4>
+              <div class="metric-value" id="metric-active-conv">0</div>
+              <div class="metric-trend down">
+                <i data-lucide="trending-down" style="width: 12px; height: 12px;"></i> -2.4% avg. load
+              </div>
+            </div>
+            <div class="metric-icon-box warning">
+              <i data-lucide="clock"></i>
+            </div>
+          </div>
+          
+          <div class="metric-card">
+            <div class="metric-info">
+              <h4>Resolution Rate</h4>
+              <div class="metric-value" id="metric-resolution">87.5%</div>
+              <div class="metric-trend up">
+                <i data-lucide="trending-up" style="width: 12px; height: 12px;"></i> +4.1% AI resolver
+              </div>
+            </div>
+            <div class="metric-icon-box danger">
+              <i data-lucide="shield-check"></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="charts-container-grid">
+          <div class="chart-card">
+            <h3>Support Volume & Sentiments</h3>
+            <div class="chart-wrapper">
+              <canvas id="chart-volume"></canvas>
+            </div>
+          </div>
+          
+          <div class="chart-card">
+            <h3>Category Breakdown</h3>
+            <div class="chart-wrapper">
+              <canvas id="chart-categories"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 2: Live Chats Console -->
+      <div id="tab-live-chats" class="admin-tab-panel">
+        <div class="live-chats-console-layout">
+          <!-- Queue Column -->
+          <div class="chat-queue-sidebar">
+            <div class="queue-header-box">
+              <h3>Conversations</h3>
+              <input type="text" id="queue-search" class="search-queue-input" placeholder="Search chats by name...">
+            </div>
+            <div id="chat-queue-list" class="queue-items-scrollable">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Message Log Column -->
+          <div class="chat-workspace-panel">
+            <div class="workspace-header-box">
+              <div class="workspace-header-info">
+                <h3 id="active-chat-username">Select a conversation</h3>
+                <span id="active-chat-meta">No active chat selection</span>
+              </div>
+              <div class="workspace-actions" id="active-chat-actions" style="display: none;">
+                <button class="admin-action-btn danger" id="btn-admin-close-ticket">
+                  <i data-lucide="check-circle-2" style="width: 16px; height: 16px;"></i> Resolve
+                </button>
+                <button class="admin-action-btn primary" id="btn-admin-takeover">
+                  <i data-lucide="user-cog" style="width: 16px; height: 16px;"></i> Intervene
+                </button>
+              </div>
+            </div>
+
+            <!-- Messages Window -->
+            <div id="workspace-messages-scroll" class="workspace-messages-scroll">
+              <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: var(--text-muted);">
+                <i data-lucide="message-square" style="width: 48px; height: 48px; margin-bottom: 12px;"></i>
+                <p>Click on any customer conversation in the left pane to view log, analyze sentiment, or intervene.</p>
+              </div>
+            </div>
+
+            <!-- Canned responses tray -->
+            <div class="canned-responses-tray" id="canned-responses-tray" style="display: none; width: 100%; padding: 8px 16px; background: var(--bg-primary); border-top: 1px solid var(--border-color); display: flex; gap: 8px; overflow-x: auto; white-space: nowrap; align-items: center;">
+              <span class="canned-tray-title" style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-muted);">Shortcuts:</span>
+              <button class="canned-pill" data-text="Hello! How can I assist you today?" style="background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 4px 10px; border-radius: var(--radius-sm); font-size: 11px; cursor: pointer; transition: var(--transition-smooth);">/greet</button>
+              <button class="canned-pill" data-text="We apologize for the inconvenience. I will process a full refund for you right now." style="background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 4px 10px; border-radius: var(--radius-sm); font-size: 11px; cursor: pointer; transition: var(--transition-smooth);">/refund</button>
+              <button class="canned-pill" data-text="Your ticket has been successfully resolved. Please reach out if you need anything else!" style="background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 4px 10px; border-radius: var(--radius-sm); font-size: 11px; cursor: pointer; transition: var(--transition-smooth);">/thanks</button>
+              <button class="canned-pill" data-text="I am escalating this ticket to our senior engineering team for immediate review." style="background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-secondary); padding: 4px 10px; border-radius: var(--radius-sm); font-size: 11px; cursor: pointer; transition: var(--transition-smooth);">/escalate</button>
+            </div>
+
+            <!-- Admin quick response console -->
+            <div class="chat-input-wrapper" id="admin-chat-input-area" style="display: none;">
+              <input type="text" id="admin-chat-text-input" class="chat-text-input" placeholder="Send reply as a support agent...">
+              <button class="chat-action-btn chat-send-btn" id="btn-admin-chat-send">
+                <i data-lucide="send" style="width: 16px; height: 16px;"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Customer Info Column -->
+          <div class="customer-profile-sidebar" id="customer-profile-sidebar" style="display: none;">
+            <div class="profile-card-header">
+              <div class="profile-avatar-big" id="profile-avatar">U</div>
+              <h3 id="profile-name">Username</h3>
+              <span id="profile-sentiment-label">Sentiment: Neutral</span>
+            </div>
+            
+            <div class="profile-details-list">
+              <div class="profile-detail-item">
+                <label>Category</label>
+                <span id="profile-category">-</span>
+              </div>
+              <div class="profile-detail-item">
+                <label>Ticket ID</label>
+                <span id="profile-ticket-id">-</span>
+              </div>
+              <div class="profile-detail-item">
+                <label>Session Started</label>
+                <span id="profile-started-at">-</span>
+              </div>
+              <div class="profile-detail-item">
+                <label>Browser Client</label>
+                <span>Chrome v120 / macOS</span>
+              </div>
+              <div class="profile-detail-item">
+                <label>Location</label>
+                <span>Berlin, Germany</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel 3: FAQ Articles Manager -->
+      <div id="tab-faqs" class="admin-tab-panel">
+        <div class="faqs-layout-header">
+          <h2>Knowledge Base Manager</h2>
+          <div style="display: flex; gap: 10px;">
+            <button class="admin-action-btn" id="btn-generate-ai-faqs" style="background-color: var(--info-bg); color: var(--info); border-color: hsla(var(--info-hsl), 0.2);">
+              <i data-lucide="wand-2"></i> Auto-Generate FAQs
+            </button>
+            <button class="admin-action-btn primary" id="btn-open-add-faq-modal">
+              <i data-lucide="plus"></i> Add Article
+            </button>
+          </div>
+        </div>
+
+        <div class="faqs-search-bar">
+          <input type="text" id="faqs-search" class="faqs-search-input" placeholder="Search FAQs by question or answer keyword...">
+        </div>
+
+        <div id="faq-cards-list" class="faq-items-list">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Panel 4: System Configurations -->
+      <div id="tab-settings" class="admin-tab-panel">
+        <h2 style="margin-bottom: 24px;">Configuration Settings</h2>
+        
+        <div class="settings-layout-grid">
+          <div class="settings-card">
+            <h3>AI Bot & Context Settings</h3>
+            
+            <div class="form-group">
+              <label for="settings-bot-name">AI Assistant Name</label>
+              <input type="text" id="settings-bot-name" class="form-control" placeholder="Aethera">
+            </div>
+            
+            <div class="form-group">
+              <label for="settings-company-name">Company Name</label>
+              <input type="text" id="settings-company-name" class="form-control" placeholder="AetherCart">
+            </div>
+            
+            <div class="form-group">
+              <label for="settings-system-prompt">System Instruction Prompt</label>
+              <textarea id="settings-system-prompt" class="form-control" placeholder="Context provided to model..."></textarea>
+              <span class="settings-description">This guides the AI behavior, personality, tone, and scope of answers. Keep it explicit.</span>
+            </div>
+
+            <button class="admin-action-btn primary" id="btn-save-settings" style="align-self: flex-start; margin-top: 10px;">
+              <i data-lucide="save"></i> Save Configuration
+            </button>
+          </div>
+
+          <div class="settings-card">
+            <h3>API Keys & Development</h3>
+            
+            <div class="form-group">
+              <label for="settings-api-key">Gemini Developer API Key</label>
+              <div class="api-key-input-wrapper">
+                <input type="password" id="settings-api-key" class="form-control" style="width: 100%;" placeholder="Enter Gemini API Key">
+                <button type="button" id="btn-toggle-api-visibility" class="api-key-toggle-visibility-btn">
+                  <i data-lucide="eye" style="width: 16px; height: 16px;"></i>
+                </button>
+              </div>
+              <span class="settings-description">Optional. Provide an API key to enable live AI responses from Gemini 1.5 Flash. Leaving this blank uses local smart FAQs mock-ups.</span>
+            </div>
+
+            <div class="form-group" style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+              <label>Database Diagnostics</label>
+              <p class="settings-description" style="margin-bottom: 12px;">Reset all conversations, FAQ entries, and system details back to factory defaults.</p>
+              <button class="admin-action-btn danger" id="btn-factory-reset" style="align-self: flex-start;">
+                <i data-lucide="trash-2"></i> Factory Reset Data
+              </button>
+            </div>
+          </div>
+
+          <!-- AI Diagnostics Debug Console -->
+          <div class="settings-card" style="grid-column: 1/-1; margin-top: 10px;">
+            <h3>AI Diagnostics Debug Console</h3>
+            <div class="debug-console-box">
+              <div class="debug-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 20px;">
+                <div class="debug-stat" style="background: var(--bg-primary); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                  <label style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 4px;">Last User Prompt</label>
+                  <span id="debug-prompt" style="font-size: 13px; font-weight: 500; font-family: monospace;">None</span>
+                </div>
+                <div class="debug-stat" style="background: var(--bg-primary); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                  <label style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 4px;">FAQ Match Confidence</label>
+                  <span id="debug-confidence" style="font-size: 13px; font-weight: 500; font-family: monospace;">0%</span>
+                </div>
+                <div class="debug-stat" style="background: var(--bg-primary); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                  <label style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 4px;">Est. Processing Tokens</label>
+                  <span id="debug-tokens" style="font-size: 13px; font-weight: 500; font-family: monospace;">0</span>
+                </div>
+                <div class="debug-stat" style="background: var(--bg-primary); padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-color);">
+                  <label style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; display: block; margin-bottom: 4px;">Last Updated Time</label>
+                  <span id="debug-timestamp" style="font-size: 13px; font-weight: 500; font-family: monospace;">None</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label style="font-size: 13px; font-weight: 500; color: var(--text-secondary); margin-bottom: 6px;">Last API Payload / Diagnostic Trace Logs</label>
+                <pre id="debug-raw-json" style="background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 16px; font-family: monospace; font-size: 12px; color: var(--text-secondary); overflow-x: auto; white-space: pre-wrap; word-wrap: break-word; max-height: 250px; overflow-y: auto;">Waiting for messages to capture payload...</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FAQ Modal Overlay Box -->
+  <div id="add-faq-modal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>Create New FAQ Article</h3>
+        <button id="btn-close-faq-modal" class="chat-close-btn">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="faq-question">Question / Trigger Phrase</label>
+          <input type="text" id="faq-question" class="form-control" placeholder="How do I contact customer support?">
+        </div>
+        <div class="form-group">
+          <label for="faq-category">Category</label>
+          <select id="faq-category" class="form-control" style="background-color: var(--bg-primary);">
+            <option value="Support">Support / General</option>
+            <option value="Billing">Billing & Subscription</option>
+            <option value="Technical">Technical Troubleshooting</option>
+            <option value="Feedback">Customer Feedback</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="faq-answer">Answer Content</label>
+          <textarea id="faq-answer" class="form-control" placeholder="Write the response the AI should give when asked this question..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-faq" class="admin-action-btn">Cancel</button>
+        <button id="btn-submit-faq" class="admin-action-btn primary">Publish Article</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Script Entry -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
